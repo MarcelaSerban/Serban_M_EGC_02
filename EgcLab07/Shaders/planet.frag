@@ -5,16 +5,19 @@
 // Pasul 3: din inaltime rezulta culoarea: ocean sub uSeaLevel, apoi plaja, campie, padure, munte, zapada.
 // Pasul 4: calote de gheata la poli, peste latitudinea uIceLatitude, cu margine neregulata (zgomot).
 // Pasul 5: nori = un al doilea zgomot, care se misca in timp (uTime); uClouds = cat de vizibili sunt (0..1).
+// Pasul 7 (bonus): atmosfera albastruie la marginea planetei (efect Fresnel), uAtmosphere.
 
 in vec3 vColor;       // griul umbririi, de la vertex shader
 in vec2 vUV;
 in vec3 vLocalPos;    // pozitia punctului in object space (o sfera cu raza 1)
+in vec3 vViewNormal;  // normala in spatiul camerei (z > 0 = fata de camera)
 
 uniform bool uShowUV;
 uniform float uTime;      // timpul de joc, in secunde (se opreste in pauza)
 uniform vec3 uSeed;       // "samanta" zgomotului: o alta valoare = alta planeta
 uniform float uScale;     // cat de maruntele sunt continentele (frecventa zgomotului)
 uniform float uSeaLevel;  // nivelul marii, in aceeasi scara cu inaltimea (0.2 .. 0.8)
+uniform float uAtmosphere; // intensitatea atmosferei (0 = fara)
 uniform float uClouds;    // 0 = fara nori, 1 = nori deplini (la pasul 6 il animam cu un Tween)
 uniform float uIceLatitude;  // |y| de la care incepe gheata (0 = ecuator, 1 = pol); peste 1 nu exista gheata
 
@@ -123,5 +126,13 @@ void main()
     float cloudNoise = fbm(cloudPos);
     float cloudMask = smoothstep(0.48, 0.70, cloudNoise) * uClouds;           // zonele mai "inalte" ale zgomotului = nori
     color = mix(color, vec3(1.0), cloudMask * 0.9);                           // norii albi peste tot ce e dedesubt
-    FragColor = vec4(color * vColor, 1.0);
+    color *= vColor;                                                          // umbrirea sferei (gri de la vertex shader)
+
+    // Atmosfera (bonus): la margine, normala este aproape perpendiculara pe directia spre camera
+    // (n.z ~ 0), iar in centru ea priveste spre camera (n.z ~ 1). Lumina albastra creste spre margine.
+    float facing = clamp(normalize(vViewNormal).z, 0.0, 1.0);
+    float rim = pow(1.0 - facing, 3.0);
+    color += vec3(0.25, 0.55, 1.0) * rim * uAtmosphere;
+
+    FragColor = vec4(color, 1.0);
 }

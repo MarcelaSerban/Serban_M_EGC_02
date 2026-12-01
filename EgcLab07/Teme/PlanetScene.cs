@@ -12,6 +12,8 @@ namespace Egc;
 /// Pasul 3: culorile după înălțime (ocean, plajă, câmpie, pădure, munte, zăpadă) și nivelul mării uSeaLevel.
 /// Pasul 4: calotele de gheață la poli (uIceLatitude), cu margine neregulată.
 /// Pasul 5: norii (al doilea zgomot, în mișcare cu uTime); uniforma uClouds.
+/// Pasul 7 (bonus): atmosfera albastră la marginea planetei (efect Fresnel, uAtmosphere); vertex shaderul comun
+///          trimite acum și vViewNormal.
 /// Pasul 6: tranziții Tween pe uniforme: Space ascunde / arată norii (uClouds), G generează o planetă nouă
 ///          (sămânța uSeed trece lin spre o valoare aleatoare, deci continentele se transformă).
 /// </summary>
@@ -48,7 +50,8 @@ public sealed class PlanetScene : Scene
         _planet = AddMaterial("planetă", "procedural.vert", "planet.frag")
             .Param("uScale", 0.5f, 8.0f, 2.0f)                   // cât de "mărunte" sunt continentele
             .Param("uSeaLevel", 0.2f, 0.8f, 0.47f)               // nivelul mării: mai mare = mai mult ocean
-            .Param("uIceLatitude", 0.3f, 1.05f, 0.82f);          // de la ce latitudine începe gheața (peste 1 = fără gheață)
+            .Param("uIceLatitude", 0.3f, 1.05f, 0.82f)           // de la ce latitudine începe gheața (peste 1 = fără gheață)
+            .Param("uAtmosphere", 0.0f, 2.0f, 1.0f);             // bonus: cât de intensă e atmosfera albastră de la margine
 
         // Uniformele animate de tween-uri (nu sunt Param: valoarea lor vine din tween, la fiecare cadru).
         var seed0 = new Vector3(1.7f, 4.2f, 8.1f);

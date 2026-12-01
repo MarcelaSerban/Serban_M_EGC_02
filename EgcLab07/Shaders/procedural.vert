@@ -16,11 +16,13 @@ uniform mat4 uProjection;
 out vec3 vColor;      // griul umbririi (alb la Quad)
 out vec2 vUV;         // coordonatele UV ale fragmentului
 out vec3 vLocalPos;   // pozitia in object space (pentru modele 3D, de exemplu la tema C)
+out vec3 vViewNormal; // NOU (tema C): normala sferei in spatiul camerei (pentru atmosfera de la marginea planetei)
 
 void main()
 {
     vColor = aColor;
     vUV = aUV;
     vLocalPos = aPosition;
+    vViewNormal = mat3(uView * uModel) * aPosition;   // pe o sfera cu raza 1 centrata in origine, normala = pozitia
     gl_Position = uProjection * uView * uModel * vec4(aPosition, 1.0);
 }
