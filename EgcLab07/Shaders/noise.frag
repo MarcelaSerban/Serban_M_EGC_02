@@ -23,11 +23,15 @@ float hash(vec2 p)
 // Zgomotul: valori aleatoare in colturile unei grile, interpolate lin intre ele.
 float valueNoise(vec2 p)
 {
-   // TODO 7.7 (a): (sectiunea 7.2)
-   //   i = floor(p), f = fract(p); valorile din colturi: a = hash(i), b = hash(i + (1, 0)),
-   //   c = hash(i + (0, 1)), d = hash(i + (1, 1)); u = f * f * (3.0 - 2.0 * f);
-   //   rezultatul: mix(mix(a, b, u.x), mix(c, d, u.x), u.y).
-   return hash(floor(p));   // deocamdata: o valoare constanta pe fiecare celula
+    // TODO 7.7 (a): (sectiunea 7.2) interpolarea valorilor din cele patru colturi ale celulei
+    vec2 i = floor(p);            // indicii celulei
+    vec2 f = fract(p);            // pozitia in celula, in [0, 1)
+    float a = hash(i);                       // colt stanga-jos
+    float b = hash(i + vec2(1.0, 0.0));      // colt dreapta-jos
+    float c = hash(i + vec2(0.0, 1.0));      // colt stanga-sus
+    float d = hash(i + vec2(1.0, 1.0));      // colt dreapta-sus
+    vec2 u = f * f * (3.0 - 2.0 * f);        // aceeasi curba ca EaseInOut (lab 6): fara muchii vizibile
+    return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
 }
 
 // "Fractal Brownian motion": 5 straturi (octave) de zgomot, fiecare de doua ori mai fin si mai slab.
@@ -54,10 +58,9 @@ void main()
 
     vec2 p = vUV * uScale + vec2(uTime * 0.05, 0.0);
 
-   // TODO 7.7 (b): marmura: dungi sinusoidale deformate de zgomot:
-   //   float veins = 0.5 + 0.5 * sin(p.x * 3.0 + uTurbulence * fbm(p));
-   //   float m = pow(1.0 - veins, 3.0);   // vine subtiri si intense
-   float m = fbm(p);
+    // TODO 7.7 (b): marmura: dungi sinusoidale deformate de zgomot
+    float veins = 0.5 + 0.5 * sin(p.x * 3.0 + uTurbulence * fbm(p));
+    float m = pow(1.0 - veins, 3.0);   // vine subtiri si intense
     vec3 color = mix(uColorA, uColorB, m);
     FragColor = vec4(color * vColor, 1.0);
 }
