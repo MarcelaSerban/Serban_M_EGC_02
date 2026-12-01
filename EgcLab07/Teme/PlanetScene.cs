@@ -10,6 +10,7 @@ namespace Egc;
 /// Pasul 2: zgomotul 3D (planet.frag) – înălțimea terenului; uniformele uScale (float) și uSeed (vec3).
 /// Pasul 3: culorile după înălțime (ocean, plajă, câmpie, pădure, munte, zăpadă) și nivelul mării uSeaLevel.
 /// Pasul 4: calotele de gheață la poli (uIceLatitude), cu margine neregulată.
+/// Pasul 5: norii (al doilea zgomot, în mișcare cu uTime); uniforma uClouds.
 /// </summary>
 public sealed class PlanetScene : Scene
 {
@@ -28,7 +29,8 @@ public sealed class PlanetScene : Scene
         _planet = AddMaterial("planetă", "procedural.vert", "planet.frag")
             .Param("uScale", 0.5f, 8.0f, 2.0f)                   // cât de "mărunte" sunt continentele
             .Param("uSeaLevel", 0.2f, 0.8f, 0.47f)               // nivelul mării: mai mare = mai mult ocean
-            .Param("uIceLatitude", 0.3f, 1.05f, 0.82f);          // de la ce latitudine începe gheața (peste 1 = fără gheață)
+            .Param("uIceLatitude", 0.3f, 1.05f, 0.82f)           // de la ce latitudine începe gheața (peste 1 = fără gheață)
+            .Param("uClouds", 0.0f, 1.0f, 1.0f);                 // cât de vizibili sunt norii (0 = deloc)
         _planet.Uniforms.Set("uSeed", new Vector3(1.7f, 4.2f, 8.1f));   // "sămânța" zgomotului (vec3)
 
         SceneObject planet = AddObject("planetă", sphere, _planet);

@@ -4,15 +4,18 @@
 // Pasul 2: zgomot 3D (value noise + fbm) = "inaltimea" terenului.
 // Pasul 3: din inaltime rezulta culoarea: ocean sub uSeaLevel, apoi plaja, campie, padure, munte, zapada.
 // Pasul 4: calote de gheata la poli, peste latitudinea uIceLatitude, cu margine neregulata (zgomot).
+// Pasul 5: nori = un al doilea zgomot, care se misca in timp (uTime); uClouds = cat de vizibili sunt (0..1).
 
 in vec3 vColor;       // griul umbririi, de la vertex shader
 in vec2 vUV;
 in vec3 vLocalPos;    // pozitia punctului in object space (o sfera cu raza 1)
 
 uniform bool uShowUV;
+uniform float uTime;      // timpul de joc, in secunde (se opreste in pauza)
 uniform vec3 uSeed;       // "samanta" zgomotului: o alta valoare = alta planeta
 uniform float uScale;     // cat de maruntele sunt continentele (frecventa zgomotului)
 uniform float uSeaLevel;  // nivelul marii, in aceeasi scara cu inaltimea (0.2 .. 0.8)
+uniform float uClouds;    // 0 = fara nori, 1 = nori deplini (la pasul 6 il animam cu un Tween)
 uniform float uIceLatitude;  // |y| de la care incepe gheata (0 = ecuator, 1 = pol); peste 1 nu exista gheata
 
 out vec4 FragColor;
@@ -113,5 +116,12 @@ void main()
     float edge = latitude - threshold;                                        // > 0 = in calota
     float iceMask = smoothstep(-max(fwidth(edge), 0.0001), max(fwidth(edge), 0.0001), edge);
     color = mix(color, vec3(0.93, 0.97, 1.0), iceMask);                       // gheata peste ocean si uscat
+
+    // Norii: un al doilea zgomot, deplasat in timp. Fiind in spatiul obiectului, se rotesc odata cu planeta;
+    // in plus se deplaseaza usor pe directia x, deci "curg" fata de continente.
+    vec3 cloudPos = dir * uScale * 1.7 + vec3(uTime * 0.04, 0.0, uTime * 0.02) + vec3(5.2, 1.3, 9.7);
+    float cloudNoise = fbm(cloudPos);
+    float cloudMask = smoothstep(0.48, 0.70, cloudNoise) * uClouds;           // zonele mai "inalte" ale zgomotului = nori
+    color = mix(color, vec3(1.0), cloudMask * 0.9);                           // norii albi peste tot ce e dedesubt
     FragColor = vec4(color * vColor, 1.0);
 }
