@@ -40,6 +40,8 @@ void main()
     // Lambert: lumina cade cel mai puternic cand suprafata este perpendiculara pe raze (N = L, dot = 1)
     // si deloc cand este "de-o parte" (dot <= 0): max(..., 0.0) taie valorile negative.
     float diffuse = max(dot(N, L), 0.0);
+    // 8.1 Raspuns: fara max, partea din umbra ar avea lumina NEGATIVA (ar scadea culoarea sub cea ambientala).
+    // Cu L = normalize(P - uLightPos), L arata dinspre lumina: se lumineaza partea opusa lampii (lumina pe dos).
     // ambientala (se vede si fara lumina directa) + difuza (depinde de unghiul dintre N si L).
     vec3 color = uKa * base + uKd * diffuse * base * uLightColor;
 
@@ -52,6 +54,9 @@ void main()
     // (suprafata intoarsa de la lumina) nu exista nici reflexie.
     float specular = diffuse > 0.0 ? pow(max(dot(R, V), 0.0), uShininess) : 0.0;
     color += uKs * specular * uLightColor;
+    // 8.3 Raspuns: la Gouraud lumina se calculeaza doar in varfuri, apoi se interpoleaza culoarea.
+    // La 8x4 fete pata speculara e ingusta; daca nu pica pe un varf, varfurile au specular ~0
+    // si pata dispare, chiar daca lumina e in fata sferei.
 
     vColor = color;
     gl_Position = uProjection * uView * vec4(P, 1.0);
