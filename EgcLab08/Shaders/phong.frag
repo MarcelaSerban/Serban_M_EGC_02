@@ -34,15 +34,27 @@ void main()
     vec3 R = reflect(-L, N);                        // directia reflexiei
 
     float diffuse = max(dot(N, L), 0.0);
-    float specular = diffuse > 0.0 ? pow(max(dot(R, V), 0.0), uShininess) : 0.0;
+    // TODO 8.6*: Blinn-Phong (uBlinn) si atenuare
+    float specular = 0.0;
+    if (diffuse > 0.0)
+    {
+        if (uBlinn)
+        {
+            vec3 H = normalize(L + V);                                  // vectorul "de la mijloc"
+            specular = pow(max(dot(N, H), 0.0), 4.0 * uShininess);      // 4x: unghiul N-H e ~jumatate din R-V
+        }
+        else
+            specular = pow(max(dot(R, V), 0.0), uShininess);
+    }
 
-    vec3 color = uKa * vBase                                // ambientala
-               + uKd * diffuse * vBase * uLightColor        // difuza
-               + uKs * specular * uLightColor;              // speculara
+    float d = length(uLightPos - vWorldPos);                            // distanta pana la lumina
+    float attenuation = 1.0 / (uAttenuation.x + uAttenuation.y * d + uAttenuation.z * d * d);
 
-    // TODO 8.6* (facultativ): (a) cu uBlinn = true, specular = pow(max(dot(N, H), 0.0), 4.0 * uShininess),
-    //   unde H = normalize(L + V); (b) atenuarea 1 / (kc + kl * d + kq * d * d), cu (kc, kl, kq) = uAttenuation,
-    //   aplicata componentelor difuza si speculara (sectiunea 6).
+    // 8.6 Raspuns: ambientala nu vine de la lampa, ci modeleaza lumina imprastiata peste tot in scena,
+    // deci nu depinde de distanta fata de lampa si nu se atenueaza. Altfel zonele departe ar deveni negre.
+    vec3 color = uKa * vBase                                            // ambientala (fara atenuare)
+               + attenuation * (uKd * diffuse * vBase * uLightColor     // difuza
+                              + uKs * specular * uLightColor);          // speculara
 
     FragColor = vec4(color, 1.0);
 }
