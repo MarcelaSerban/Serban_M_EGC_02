@@ -136,17 +136,24 @@ public sealed class Mesh : IDisposable
         if (Primitive != PrimitiveType.Triangles) return;
 
         // TODO 8.5: calculul normalelor din triunghiuri
-        //   1. un tablou normals cu VertexCount vectori, inițial (0, 0, 0);
-        //   2. pentru fiecare triunghi (indicii Indices[t], Indices[t + 1], Indices[t + 2], cu t din 3 în 3):
-        //      pozițiile pa, pb, pc (GetPosition), normala feței Vector3.Cross(pb - pa, pc - pa),
-        //      adunată la normals[a], normals[b] și normals[c];
-        //   3. pentru fiecare vârf: SetNormal(v, normals[v] / lungimea lui) (atenție la lungimea 0).
-        //   Până atunci, toate normalele sunt "în sus":
-        for (int v = 0; v < VertexCount; v++) SetNormal(v, Vector3.UnitY);
-        if (!_warned)
+        // 8.5 Raspuns: functia e corecta, dar cubul are doar 8 varfuri comune: fiecare colt apartine la
+        // 3 fete si primeste media normalelor lor (spre diagonala), deci muchiile par rotunjite.
+        // La forma trebuie schimbat: cubul sa aiba 24 de varfuri (4 pentru fiecare fata, cu pozitii
+        // repetate), ca fiecare fata sa aiba normala ei si muchiile sa ramana ascutite.
+        Vector3[] normals = new Vector3[VertexCount];                 // initial (0, 0, 0)
+        for (int t = 0; t + 2 < Indices.Length; t += 3)
         {
-            _warned = true;
-            ConsolePanel.PrintMessage("Mesh.ComputeNormals: toate normalele sunt (0, 1, 0) – TODO 8.5");
+            int a = (int)Indices[t], b = (int)Indices[t + 1], c = (int)Indices[t + 2];
+            Vector3 pa = GetPosition(a), pb = GetPosition(b), pc = GetPosition(c);
+            Vector3 face = Vector3.Cross(pb - pa, pc - pa);          // lungime = dublul ariei
+            normals[a] += face;
+            normals[b] += face;
+            normals[c] += face;
+        }
+        for (int v = 0; v < VertexCount; v++)
+        {
+            float len = normals[v].Length;
+            SetNormal(v, len > 1e-8f ? normals[v] / len : Vector3.UnitY);   // evitam impartirea la 0
         }
 
         UpdateVertices();
