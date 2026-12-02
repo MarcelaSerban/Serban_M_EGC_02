@@ -44,9 +44,14 @@ void main()
     vec3 color = uKa * base + uKd * diffuse * base * uLightColor;
 
     // TODO 8.3: componenta speculara (Phong), sectiunea 4.3
-    //   V = directia spre privitor (uViewPos), R = reflect(-L, N);
-    //   specular = pow(max(dot(R, V), 0.0), uShininess), doar daca diffuse > 0.0;
-    //   color += uKs * specular * uLightColor.
+    // V = directia spre privitor; R = directia in care s-ar reflecta raza de lumina (oglinda).
+    vec3 V = normalize(uViewPos - P);
+    vec3 R = reflect(-L, N);              // reflect cere raza INCIDENTA (de la lumina spre suprafata) = -L
+    // Pata de lumina apare cand privitorul este aproape de directia reflexiei (dot(R, V) ~ 1);
+    // exponentul uShininess o face mica si "lucioasa" cand este mare. Fara lumina difuza
+    // (suprafata intoarsa de la lumina) nu exista nici reflexie.
+    float specular = diffuse > 0.0 ? pow(max(dot(R, V), 0.0), uShininess) : 0.0;
+    color += uKs * specular * uLightColor;
 
     vColor = color;
     gl_Position = uProjection * uView * vec4(P, 1.0);
