@@ -74,6 +74,7 @@ public class Game : GameWindow
 
         _scenes.Add(new LabScene());
         // TEMA: adăugați aici scena (sau scenele) temei; Tab trece de la o scenă la alta.
+        _scenes.Add(new NightScene());   // tema 08, varianta A
 
         foreach (Scene scene in _scenes)
         {
