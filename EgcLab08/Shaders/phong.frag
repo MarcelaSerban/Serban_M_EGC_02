@@ -23,11 +23,22 @@ out vec4 FragColor;
 void main()
 {
     // TODO 8.4: modelul Phong pe fragment (ambientala + difuza + speculara)
-    //   La fel ca in lit.vert (TODO 8.1 si 8.3), cu trei diferente:
-    //   - pozitia este vWorldPos, culoarea proprie vBase;
-    //   - normala vine interpolata: N = normalize(vNormal) (de ce? sectiunea 5.2);
-    //   - rezultatul merge direct in FragColor.
-    vec3 color = vBase;
+    // Aceeasi formula ca in lit.vert, dar pentru fiecare FRAGMENT.
+    // Normala vine interpolata din cele 3 varfuri: dupa interpolare nu mai are lungimea 1
+    // (media a doi vectori unitari este mai scurta), deci trebuie normalizata din nou.
+    vec3 N = normalize(vNormal);
+    // 8.4 Raspuns: fara normalize, normala interpolata e mai scurta ca 1 (cel mai mult la mijlocul fetei, la 8x4 fete):
+    // lumina difuza mai slaba, sfera pare cu pete, iar pata speculara se strica. normalize o readuce la lungimea 1.
+    vec3 L = normalize(uLightPos - vWorldPos);      // directia spre lumina
+    vec3 V = normalize(uViewPos - vWorldPos);       // directia spre privitor
+    vec3 R = reflect(-L, N);                        // directia reflexiei
+
+    float diffuse = max(dot(N, L), 0.0);
+    float specular = diffuse > 0.0 ? pow(max(dot(R, V), 0.0), uShininess) : 0.0;
+
+    vec3 color = uKa * vBase                                // ambientala
+               + uKd * diffuse * vBase * uLightColor        // difuza
+               + uKs * specular * uLightColor;              // speculara
 
     // TODO 8.6* (facultativ): (a) cu uBlinn = true, specular = pow(max(dot(N, H), 0.0), 4.0 * uShininess),
     //   unde H = normalize(L + V); (b) atenuarea 1 / (kc + kl * d + kq * d * d), cu (kc, kl, kq) = uAttenuation,
